@@ -1,91 +1,65 @@
-// exported in terminal
+import 'dotenv/config'; // loads .env BEFORE we read process.env
+
 const SERPAPI_API_KEY = process.env.SERPAPI_API_KEY;
 
-if(!SERPAPI_API_KEY) {
-  console.error('SERPAPI_API_KEY is required.');
+if (!SERPAPI_API_KEY || SERPAPI_API_KEY === 'YOUR_ACTUAL_API_KEY') {
+  console.error('SERPAPI_API_KEY missing. Create .env file (copy .env.example) and add your SerpApi Key in .env.');
   process.exit(1);
 }
 
-const suportEngines = ['google', 'bing', 'duckduckgo'];
+// engine name -> SerpApi engine + default params
+const ENGINES = {
+  google: { engine: 'google_light' },
+  bing: { engine: 'bing', count: '50' },
+  duckduckgo: { engine: 'duckduckgo' },
+};
 
-function searchGoogle(keyword, params, domain) {
-  let endpoint = `https://serpapi.com/search?q=${keyword}&engine=google_light&api_key=${SERPAPI_API_KEY}`
-  if(params) {
-      endpoint += `&${new URLSearchParams(params).toString()}`
+export const supportedEngines = Object.keys(ENGINES);
+
+// Compare hostnames so "archive.org" doesn't match "notarchive.org" or a URL path
+function matchesDomain(link, domain) {
+  try {
+    const host = new URL(link).hostname.replace(/^www\./, '').toLowerCase();
+    const d = domain.replace(/^www\./, '').toLowerCase();
+    return host === d || host.endsWith(`.${d}`);
+  } catch {
+    return false;
   }
-
-  return fetch(endpoint)
-    .then(response => response.json())
-    .then(data => {
-      const organic_results = data.organic_results;
-      let ranking = organic_results.findIndex(result => result.link.includes(domain))
-      return ranking + 1;
-    })
-    .catch(error => {
-      console.error(error);
-    });
 }
 
-function searchBing(keyword, params, domain) {
-  let endpoint = `https://serpapi.com/search?q=${keyword}&engine=bing&count=50&api_key=${SERPAPI_API_KEY}`
-  if(params) {
-      endpoint += `&${new URLSearchParams(params).toString()}`
+async function search(engineName, keyword, params, domain) {
+  const { engine, ...defaults } = ENGINES[engineName];
+  const query = new URLSearchParams({
+    q: keyword,
+    engine,
+    ...defaults,
+    ...(params || {}),
+    api_key: SERPAPI_API_KEY, // last, so params can't override the key
+  });
+
+  const response = await fetch(`https://serpapi.com/search?${query}`);
+  const data = await response.json();
+
+  if (data.error) {
+    // SerpApi says this when a query simply has no results -> not ranked
+    if (/hasn't returned any results|no results/i.test(data.error)) return 0;
+    throw new Error(data.error);
   }
 
-  return fetch(endpoint)
-    .then(response => response.json())
-    .then(data => {
-      const organic_results = data.organic_results;
-      let ranking = organic_results.findIndex(result => result.link.includes(domain))
-      return ranking + 1;
-    })
-    .catch(error => {
-      console.error(error);
-    });
+  const organic = data.organic_results || [];
+  const index = organic.findIndex(r => r.link && matchesDomain(r.link, domain));
+  return index + 1; // 0 = not found
 }
 
-function searchDuckDuckGo(keyword, params, domain) {
-  let endpoint = `https://serpapi.com/search?q=${keyword}&engine=duckduckgo&api_key=${SERPAPI_API_KEY}`
-  if(params) {
-      endpoint += `&${new URLSearchParams(params).toString()}`
-  }
-
-  return fetch(endpoint)
-    .then(response => response.json())
-    .then(data => {
-      const organic_results = data.organic_results;
-      let ranking = organic_results.findIndex(result => result.link.includes(domain))
-      return ranking + 1;
-    })
-    .catch(error => {
-      console.error(error);
-    });
-}
-
-
+// Returns a number (0 = not found). Throws on API/network errors.
 async function getRanking(keyword, engine, domain) {
   const engineName = engine.name.toLowerCase();
 
-  if(!suportEngines.includes(engineName)) {
-      console.error(`Error: Engine ${engineName} is not supported.`);
-      return;
+  if (!ENGINES[engineName]) {
+    throw new Error(`Engine "${engineName}" is not supported. Use: ${supportedEngines.join(', ')}`);
   }
 
-  return new Promise(async (resolve, reject) => {
-      switch(engineName) {
-          case 'google':
-            resolve(await searchGoogle(keyword, engine.params, domain))
-          break;
-          case 'bing':
-            resolve(await searchBing(keyword, engine.params, domain))
-          break;
-          case 'duckduckgo':
-            resolve(await searchDuckDuckGo(keyword, engine.params, domain))
-          break;
-          default:
-          break;
-      }
-  })
+  return search(engineName, keyword, engine.params, domain);
 }
 
 export default getRanking;
