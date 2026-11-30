@@ -170,3 +170,66 @@ test('does not allow engine params to override the API key', async () => {
 
   assert.equal(url.searchParams.get('safe'), 'true');
 });
+
+test('matches via displayed_link when link is a redirect', async () => {
+  // Baidu (and sometimes Yahoo) return redirect links, so the matcher
+  // also checks displayed_link / displayed_brand / source.
+  mockFetch({
+    organic_results: [
+      { link: 'https://www.baidu.com/link?url=abc' },
+      {
+        link: 'https://www.baidu.com/link?url=def',
+        displayed_link: 'https://example.com/article',
+      },
+    ],
+  });
+
+  const ranking = await getRanking(
+    'test keyword',
+    { name: 'baidu' },
+    'example.com',
+  );
+
+  assert.equal(ranking, 2);
+});
+
+test('throws when SerpApi reports a real error', async () => {
+  mockFetch({ error: 'Invalid API key' });
+
+  await assert.rejects(
+    getRanking('test keyword', { name: 'google' }, 'example.com'),
+    /invalid api key/i,
+  );
+});
+
+test('sends the engine defaults for Bing and Baidu', async () => {
+  const bingRequests = mockFetch({ organic_results: [] });
+
+  await getRanking('test keyword', { name: 'bing' }, 'example.com');
+
+  const bingUrl = new URL(bingRequests[0].url);
+  assert.equal(bingUrl.searchParams.get('engine'), 'bing');
+  assert.equal(bingUrl.searchParams.get('count'), '50');
+
+  const baiduRequests = mockFetch({ organic_results: [] });
+
+  await getRanking('test keyword', { name: 'baidu' }, 'example.com');
+
+  const baiduUrl = new URL(baiduRequests[0].url);
+  assert.equal(baiduUrl.searchParams.get('engine'), 'baidu');
+  assert.equal(baiduUrl.searchParams.get('rn'), '50');
+});
+
+test('treats the engine name as case-insensitive', async () => {
+  mockFetch({
+    organic_results: [{ link: 'https://example.com/article' }],
+  });
+
+  const ranking = await getRanking(
+    'test keyword',
+    { name: 'Google' },
+    'example.com',
+  );
+
+  assert.equal(ranking, 1);
+});
