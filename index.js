@@ -121,6 +121,12 @@ app.post('/api/rankings', async (req, res) => {
 // Export app for automated tests
 export { app };
 
+// Default export for Vercel: the runtime loads the root index.js as a
+// Serverless Function and requires a default export that is a function
+// or server. Without this, every request fails at load time with
+// "Invalid export found in module /var/task/index.js".
+export default app;
+
 // Start server only when executed directly
 if (
   __filename &&
