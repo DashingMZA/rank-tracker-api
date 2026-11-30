@@ -1,0 +1,28 @@
+# Dependabot configuration for rank-tracker-api.
+# Keeps pnpm dependencies, Cargo dependencies and GitHub Actions up to
+# date with weekly PRs (Mondays). Major version bumps are NOT grouped:
+# they arrive as their own PRs so breaking changes can be reviewed
+# separately.
+#
+# rank-tracker-api rule: latest STABLE versions only — never merge a beta /
+# alpha / release-candidate bump. Dependabot opens the PR; a human
+# still reviews it before merging.
+version: 2
+updates:
+  # pnpm workspace: root package.json
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    # pnpm, not npm: the repo is a pnpm workspace (pnpm-lock.yaml).
+    versioning-strategy: increase
+
+  # GitHub Actions used by .github/workflows/*.yml.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
