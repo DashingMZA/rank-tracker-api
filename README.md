@@ -21,12 +21,14 @@ Currently Google limited their searches to only 10 results per page.
 
 
 ## Run locally
-- Export your API Key
 ```
-export SERPAPI_API_KEY=YOUR_ACTUAL_API_KEY
+pnpm install
 ```
-
-- Run server `node index` or `nodemon index`
+- Add your SerpApi Key in .env
+```
+cp .env.example .env
+```
+- Run server `node index` or `nodemon index` or `pnpm dev` 
 
 ## Mini docs
 
@@ -120,7 +122,7 @@ curl -X POST http://localhost:3000/api/rankings \
 - [X] Bing ranking
 - [X] DuckDuckGo ranking
 - [X] Better output
+- [X] Using env file instead of manual export
 
 ## Later
-- [ ] Using env file instead of manual export
 - [ ] Yahoo ranking (later) - we need to perform a pagination, since organic_results return is too little per page.
