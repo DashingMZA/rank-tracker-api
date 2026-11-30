@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rank Tracker API</title>
+<meta name="description" content="Find the ranking position of your website across different search engines with this simple API.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --text:#16181d; --muted:#6b7280; --line:#e2e5ea; --accent:#2563eb; --ok:#15803d; --bad:#b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1115; --card:#181b21; --text:#e8eaee; --muted:#9aa1ad; --line:#2a2f38; --accent:#60a5fa; --ok:#4ade80; --bad:#f87171; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:22px; margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  label { display:block; font-weight:600; margin:0 0 6px; }
+  input[type=text], textarea { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:transparent; color:inherit; font:inherit; }
+  textarea { min-height:110px; resize:vertical; }
+  .field { margin-bottom:14px; }
+  .hint { color:var(--muted); font-size:13px; margin-top:4px; }
+  .engines { display:flex; flex-wrap:wrap; gap:16px; }
+  .engines label { font-weight:500; margin:0; display:flex; gap:6px; align-items:center; }
+  details summary { cursor:pointer; color:var(--muted); }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:10px 18px; font:inherit; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:13px; }
+  .pos { font-weight:700; } .found { color:var(--ok); } .nf, .err { color:var(--bad); }
+  .engine-title { font-weight:700; text-transform:capitalize; margin:0 0 8px; }
+  .overflow { overflow-x:auto; }
+  #status { color:var(--muted); margin-left:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rank Tracker</h1>
+
+  <form id="form" class="card">
+    <div class="field">
+      <label for="domain">Domain</label>
+      <input type="text" id="domain" placeholder="example.com" required>
+    </div>
+
+    <div class="field">
+      <label for="keywords">Keywords (one per line)</label>
+      <textarea id="keywords" placeholder="internet archive&#10;digital library" required></textarea>
+    </div>
+
+    <div class="field">
+      <label>Search engines</label>
+      <div class="engines">
+        <label><input type="checkbox" name="engine" value="google" checked> Google</label>
+        <label><input type="checkbox" name="engine" value="bing"> Bing</label>
+        <label><input type="checkbox" name="engine" value="duckduckgo"> DuckDuckGo</label>
+      </div>
+    </div>
+
+    <details class="field">
+      <summary>Advanced: SerpApi params (optional JSON)</summary>
+      <textarea id="params" placeholder='{"gl": "pk", "hl": "en"}'></textarea>
+      <div class="hint">These params will be sent to all selected engines. Example: gl, hl, google_domain, cc.</div>
+    </details>
+
+    <button id="go" type="submit">Check rankings</button><span id="status"></span>
+  </form>
+
+  <div id="results"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// remember last inputs
+const saved = JSON.parse(localStorage.getItem('rt') || '{}');
+if (saved.domain) $('domain').value = saved.domain;
+if (saved.keywords) $('keywords').value = saved.keywords;
+if (saved.params) $('params').value = saved.params;
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const domain = $('domain').value.trim();
+  const keywordsRaw = $('keywords').value;
+  const paramsRaw = $('params').value.trim();
+  const keywords = [...new Set(keywordsRaw.split('\n').map(k => k.trim()).filter(Boolean))];
+  const names = [...document.querySelectorAll('input[name=engine]:checked')].map(c => c.value);
+
+  if (!keywords.length) return alert('Enter at least one keyword.');
+  if (!names.length) return alert('Select at least one engine.');
+
+  let params;
+  if (paramsRaw) {
+    try { params = JSON.parse(paramsRaw); }
+    catch { return alert('Params are not valid JSON.'); }
+  }
+
+  try { localStorage.setItem('rt', JSON.stringify({ domain, keywords: keywordsRaw, params: paramsRaw })); } catch {}
+
+  const body = { domain, keywords, engines: names.map(name => params ? { name, params } : { name }) };
+
+  $('go').disabled = true;
+  $('status').textContent = 'Checking...';
+  $('results').innerHTML = '';
+
+  try {
+    const res = await fetch('/api/rankings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    render(data);
+    $('status').textContent = '';
+  } catch (err) {
+    $('status').textContent = '';
+    $('results').innerHTML = `<div class="card err">Error: ${esc(err.message)}</div>`;
+  } finally {
+    $('go').disabled = false;
+  }
+});
+
+function render(data) {
+  $('results').innerHTML = data.map(r => {
+    const rows = r.rankingResults.map(([kw, pos]) => {
+      let cell;
+      if (pos === null) cell = `<span class="err" title="${esc((r.errors || {})[kw] || '')}">Error: ${esc((r.errors || {})[kw] || 'failed')}</span>`;
+      else if (pos === 0) cell = '<span class="nf">Not found</span>';
+      else cell = `<span class="pos found">#${pos}</span>`;
+      return `<tr><td>${esc(kw)}</td><td>${cell}</td></tr>`;
+    }).join('');
+    return `<div class="card"><p class="engine-title">${esc(r.engine.name)}</p>
+      <div class="overflow"><table><thead><tr><th>Keyword</th><th>Position</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
