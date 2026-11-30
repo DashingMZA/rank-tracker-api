@@ -1,11 +1,21 @@
-# CODEOWNERS — automatic review routing (audit finding A4-11).
+# CODEOWNERS for DashingMZA/rank-tracker-api.
 #
-# GitHub requests a review from the listed owner when a pull
-# request touches a matched path. Only the highest-blast-radius
-# paths are listed: workflow files (CI is the release gate) and
-# upstream skills (imported verbatim; any change is a re-import
-# or a policy exception). Everything else has no designated
-# reviewer — this is a solo-owner repository.
+# GitHub requests a review from the listed owner when a pull request
+# touches a matched path. This is a solo-owner repository: the owner
+# reviews everything, with the highest-blast-radius paths called out
+# explicitly below.
 
-# CI workflows: a bad workflow change can silently weaken the gate.
-/.github/workflows/ @DashingMZA
+# Everything, by default.
+* @DashingMZA
+
+# API server and ranking engine — the core of the project.
+/index.js @DashingMZA
+/searchengine.js @DashingMZA
+
+# Tests: a bad test change can hide a real regression.
+/tests/ @DashingMZA
+
+# Workflows and repo config: a bad workflow change can silently
+# weaken the CI gate, and a bad Dependabot/labeler change can
+# flood the repo with PRs or mis-label them.
+/.github/ @DashingMZA

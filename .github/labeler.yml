@@ -1,0 +1,47 @@
+# Labeler configuration for rank-tracker-api.
+# Used by .github/workflows/label.yml (actions/labeler) on pull requests.
+# Labels are applied by the paths a PR touches; sync-labels removes a
+# label when the PR no longer touches its paths.
+
+api:
+  - changed-files:
+      - any-glob-to-any-file: index.js
+
+search-engine:
+  - changed-files:
+      - any-glob-to-any-file: searchengine.js
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file: tests/**
+
+web-ui:
+  - changed-files:
+      - any-glob-to-any-file: public/**
+
+workflows:
+  - changed-files:
+      - any-glob-to-any-file: .github/workflows/**
+
+github-config:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/CODEOWNERS
+          - .github/dependabot.yml
+          - .github/labeler.yml
+          - .github/ISSUE_TEMPLATE/**
+          - .github/pull_request_template.md
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - package.json
+          - pnpm-lock.yaml
+          - pnpm-workspace.yaml
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - README.md
+          - .github/ISSUE_TEMPLATE/**
+          - .github/pull_request_template.md

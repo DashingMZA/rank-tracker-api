@@ -2,4 +2,4 @@ blank_issues_enabled: false
 contact_links:
   - name: rank-tracker-api documentation
     url: https://github.com/DashingMZA/rank-tracker-api#readme
-    about: Start with the README — setup, first sync, and the project status.
+    about: Start with the README — setup, your SerpApi key, and how to call POST /api/rankings.

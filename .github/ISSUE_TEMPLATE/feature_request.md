@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for Rank-Rracker-API
+about: Suggest an idea for rank-tracker-api
 title: "[Feature] "
 labels: enhancement
 assignees: ""
@@ -12,9 +12,9 @@ A clear and concise description of what the problem is. Ex. I'm always frustrate
 
 > Please write your issue in English.
 
-## Which part of MetricFlock is this about?
+## Which part of rank-tracker-api is this about?
 
-<!-- e.g. Dashboard / Teams / Websites / Integrations / Analytics / Transfers / Members / Sync jobs -->
+<!-- e.g. POST /api/rankings / searchengine.js / a search engine (google, bing, duckduckgo, yahoo, brave, baidu) / Web UI (public/index.html) / Tests / CI / Docs (README) -->
 
 ## Describe the solution you'd like
 

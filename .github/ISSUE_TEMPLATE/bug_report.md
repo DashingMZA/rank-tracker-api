@@ -14,8 +14,15 @@ A clear and concise description of what the bug is.
 
 ## Steps to reproduce
 
-1. Go to '...'
-2. Click on '...'
+1. Start the server (`pnpm dev`) with a SerpApi key in `.env`
+2. Call `POST /api/rankings` with this body (remove your key — never paste it here):
+   ```json
+   {
+     "domain": "example.com",
+     "keywords": ["test keyword"],
+     "engines": [{ "name": "google" }]
+   }
+   ```
 3. See the error
 
 ## Expected behavior
@@ -28,18 +35,21 @@ If applicable, add screenshots to help explain your problem.
 
 ## Environment
 
-- Page / URL: <!-- e.g. /websites/<id> Overview, /integrations, /teams -->
-- Browser: <!-- e.g. Chrome 131, Firefox 133 -->
-- Role: <!-- Super Admin / Team Admin / Team Member -->
-- Provider involved: <!-- GA4 / Search Console / AdSense / Ad Manager / none -->
+- Node.js version: <!-- e.g. 26.13.1 (`node --version`) -->
+- pnpm version: <!-- e.g. 12.19.0 (`pnpm --version`) -->
+- OS: <!-- e.g. Ubuntu 24.04 / macOS 15 / Windows 11 -->
+- Endpoint: <!-- e.g. POST /api/rankings -->
+- Search engine(s): <!-- e.g. google / bing / duckduckgo / yahoo / brave / baidu / none -->
+- Rank-tracker-api version / commit: <!-- e.g. v0.1.0, or the commit SHA -->
 
 ## Error details
 
-If the page shows an error code (e.g. `api_not_enabled`,
-`permission_denied`, `google_api_error`), paste it here. For API
-errors, include the `requestId` if one is shown.
+Paste the exact response or error here, e.g. the JSON body returned
+by `POST /api/rankings` (`{ "error": "..." }`), or the ranking
+`errors` object for a keyword. For a SerpApi error, paste the error
+message only — never your API key.
 
-<!-- Remove any personal information (tokens, URLs with secrets) before pasting. -->
+<!-- Remove any personal information (API keys, tokens, URLs with secrets) before pasting. -->
 
 ## Additional context
 
