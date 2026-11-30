@@ -1,1 +1,19 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/index.js":{"includeFiles":"public/**","maxDuration":60},"index.js":{"includeFiles":"public/**","maxDuration":60}},"rewrites":[{"destination":"/api","source":"/(.*)"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "public/**",
+      "maxDuration": 60
+    },
+    "index.js": {
+      "includeFiles": "public/**",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "destination": "/api",
+      "source": "/(.*)"
+    }
+  ]
+}
