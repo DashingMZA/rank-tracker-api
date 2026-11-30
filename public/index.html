@@ -54,13 +54,16 @@
         <label><input type="checkbox" name="engine" value="google" checked> Google</label>
         <label><input type="checkbox" name="engine" value="bing"> Bing</label>
         <label><input type="checkbox" name="engine" value="duckduckgo"> DuckDuckGo</label>
+        <label><input type="checkbox" name="engine" value="yahoo"> Yahoo</label>
+        <label><input type="checkbox" name="engine" value="brave"> Brave</label>
+        <label><input type="checkbox" name="engine" value="baidu"> Baidu</label>
       </div>
     </div>
 
     <details class="field">
       <summary>Advanced: SerpApi params (optional JSON)</summary>
       <textarea id="params" placeholder='{"gl": "pk", "hl": "en"}'></textarea>
-      <div class="hint">These params will be sent to all selected engines. Example: gl, hl, google_domain, cc.</div>
+      <div class="hint">These params will be sent to all selected engines. Example: gl, hl, google_domain, cc. Params an engine doesn't know are ignored by SerpApi.</div>
     </details>
 
     <button id="go" type="submit">Check rankings</button><span id="status"></span>
