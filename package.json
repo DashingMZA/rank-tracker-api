@@ -9,7 +9,9 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "node index"
+    "dev": "node index.js",
+    "start": "node index.js",
+    "test": "node --test"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
