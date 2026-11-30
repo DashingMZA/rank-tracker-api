@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "description": "Ranking position of your website across different search engines with this simple API.",
   "packageManager": "pnpm@12.19.0",
   "engines": {
     "node": ">=26"
