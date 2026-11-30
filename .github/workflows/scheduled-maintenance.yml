@@ -1,0 +1,52 @@
+# Weekly scheduled maintenance for rank-tracker-api.
+#
+# Read-only by design: it runs the test suite against the current tree
+# and reports which dependencies are outdated. It never commits, never
+# opens a PR, and never changes a file — updates still come through
+# Dependabot PRs, reviewed by a human.
+
+name: Scheduled Maintenance
+
+on:
+  schedule:
+    # Weekly, Monday 09:00 UTC (after the Dependabot run).
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-maintenance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  maintenance:
+    name: Tests and outdated check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.19.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Check for outdated dependencies
+        # Exit code is ignored: this step only reports. Outdated
+        # packages are updated via Dependabot, not here.
+        run: pnpm outdated || true
