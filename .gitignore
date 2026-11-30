@@ -1,2 +1,5 @@
 .env
+.dev.vars
+.vercel
 /node_modules
+/.wrangler/

@@ -1,0 +1,30 @@
+# Wrangler configuration for rank-tracker-api on Cloudflare Workers.
+#
+# Deploys the same Express app (index.js) as a Worker. The entry point
+# is worker.js, which wraps the app with Cloudflare's Node.js HTTP
+# server handler (see the official "Deploy an Express.js application
+# on Cloudflare Workers" tutorial). `nodejs_compat` is required for
+# Express to run on the Workers runtime.
+#
+# Usage:
+#   pnpm exec wrangler dev            # local dev (needs .dev.vars, see below)
+#   pnpm exec wrangler deploy         # deploy to *.workers.dev
+#
+# SERPAPI_API_KEY is NOT set here — never commit a real key. Set it as
+# a Cloudflare secret (`wrangler secret put SERPAPI_API_KEY`) for
+# production, and in `.dev.vars` for local `wrangler dev`. The app
+# exits at import time if the key is missing (searchengine.js), so a
+# Worker without the secret will fail to start.
+#
+# Static Web UI: public/ is served as Workers Static Assets, so GET /
+# returns public/index.html without going through Express. API calls
+# (POST /api/rankings) fall through to the Worker.
+
+name = "rank-tracker-api"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "./public"

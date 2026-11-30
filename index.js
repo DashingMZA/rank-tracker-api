@@ -5,14 +5,27 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import getRanking from './searchengine.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// import.meta.url is undefined in some runtimes (e.g. Cloudflare
+// Workers), where fileURLToPath() would throw at import time. Static
+// files are served by Workers Static Assets there (see wrangler.toml),
+// so only mount express.static when we actually have a directory.
+let __filename = '';
+let __dirname = '';
+try {
+  __filename = fileURLToPath(import.meta.url);
+  __dirname = path.dirname(__filename);
+} catch {
+  __filename = '';
+  __dirname = '';
+}
 
 const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+if (__dirname) {
+  app.use(express.static(path.join(__dirname, 'public')));
+}
 
 // API: Get website rankings
 app.post('/api/rankings', async (req, res) => {
@@ -109,7 +122,11 @@ app.post('/api/rankings', async (req, res) => {
 export { app };
 
 // Start server only when executed directly
-if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+if (
+  __filename &&
+  process.argv?.[1] &&
+  path.resolve(process.argv[1]) === __filename
+) {
   app.listen(port, () => {
     console.log(`Rank tracker running: http://localhost:${port}`);
   });
