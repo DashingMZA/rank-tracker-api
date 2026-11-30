@@ -122,7 +122,7 @@ curl -X POST http://localhost:3000/api/rankings \
 - [X] Bing ranking
 - [X] DuckDuckGo ranking
 - [X] Better output
-- [X] Using env file instead of manual export
+- [X] env file instead of manual export
 
 ## Later
 - [ ] Yahoo ranking (later) - we need to perform a pagination, since organic_results return is too little per page.
